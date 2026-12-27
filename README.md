@@ -8,6 +8,7 @@ An unofficial fork of [Piko](https://github.com/crimera/piko) by [crimera](https
 * **Liquid glass navigation bar for Instagram:** a narrow floating bar of live glass that blurs and bends the feed behind it. Slide along it to switch tabs, with a magnifying lens under your finger.
 * **Liquid glass navigation bar for X:** turns on X's floating bar and gives it the same glass, with a clear lens and a stronger zoom while you slide.
 * **Haptics in both:** a short tick for each tab you slide across and a strong click when you choose one.
+* **High refresh rate for both:** asks Android for the highest refresh rate of the display, for example 120 Hz. Uses more battery.
 
 The tab icons stay as the apps draw them.
 
@@ -22,13 +23,13 @@ The tab icons stay as the apps draw them.
 | Instagram | `458.0.0.58.163` | Liquid glass navigation bar |
 | X | `12.53.0-prod.01` | NewX: Liquid glass navigation bar |
 
-Both patches are on by default and need **Android 13 or newer**. Instagram keeps its normal bar if Reels is your home feed.
+Both glass bars are on by default and need **Android 13 or newer**. Instagram keeps its normal bar if Reels is your home feed.
 
 This project is not affiliated with Instagram, X, Apple, the Morphe project or the author of Piko. Please report problems with the glass bars [here](https://github.com/PJB1906/InstaX-liquid-glass/issues), not to Piko.
 
 ## Credits and license
 
-Piko and every patch except the two glass bars are the work of [crimera and the Piko contributors](https://github.com/crimera/piko/graphs/contributors). Licensed under the GNU General Public License v3.0 with Section 7 terms, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Piko and every patch except the glass bars and the high refresh rate are the work of [crimera and the Piko contributors](https://github.com/crimera/piko/graphs/contributors). Licensed under the GNU General Public License v3.0 with Section 7 terms, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 The rest of this page is the README of Piko.
 
@@ -107,9 +108,9 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 ## ⚙️ Patch Details
 
 <!-- PATCHES_START -->
-> **[v3.14.0](https://github.com/PJB1906/InstaX-liquid-glass/releases/tag/v3.14.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;208 patches total
+> **[v3.15.0](https://github.com/PJB1906/InstaX-liquid-glass/releases/tag/v3.15.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;210 patches total
 <details>
-<summary>📦 NewX&nbsp;&nbsp;•&nbsp;&nbsp;57 patches</summary>
+<summary>📦 NewX&nbsp;&nbsp;•&nbsp;&nbsp;58 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -155,6 +156,7 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 | [NewX: Hide profile Grok button](#newx-hide-profile-grok-button) | Hides the Grok button from NewX profile headers. |  |
 | [NewX: Hide timeline tabs bar](#newx-hide-timeline-tabs-bar) | Removes the For You and Following tabs bar from NewX home timelines, with an option to hide the add-tab (+) button. |  |
 | [NewX: Hide who to follow](#newx-hide-who-to-follow) | Hides recommended-user sections ("Who to follow") from NewX timelines and profile pages. |  |
+| [NewX: High refresh rate](#newx-high-refresh-rate) | Asks Android to run the display at its highest refresh rate while the app is open, for example 120 Hz. Uses more battery. |  |
 | [NewX: Inline download button](#newx-inline-download-button) | Adds a Download button below NewX posts and saves media to a folder you choose, with a customizable filename template. |  |
 | [NewX: Liquid glass navigation bar](#newx-liquid-glass-navigation-bar) | Turns on NewX's floating navigation bar, made of liquid glass that bends the content behind it. Adds haptics and a stronger zoom while sliding along it. The glass requires Android 13 or later. |  |
 | [NewX: Native text selection menu](#newx-native-text-selection-menu) | Restores Android's native floating text selection menu with Share and standard PROCESS_TEXT actions. |  |
@@ -180,7 +182,7 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 </details>
 
 <details>
-<summary>📦 Instagram&nbsp;&nbsp;•&nbsp;&nbsp;74 patches</summary>
+<summary>📦 Instagram&nbsp;&nbsp;•&nbsp;&nbsp;75 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -238,6 +240,7 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 | [Hide share button](#hide-share-button) | Hides the share button on posts, reels and stories |  |
 | [Hide stories tray](#hide-stories-tray) | Hides stories tray from main feed. |  |
 | [Hide suggested content](#hide-suggested-content) | Hides suggested stories, reels, threads (Suggested posts will still be shown). |  |
+| [High refresh rate](#high-refresh-rate) | Asks Android to run the display at its highest refresh rate while the app is open, for example 120 Hz. Uses more battery. |  |
 | [Improve image viewing](#improve-image-viewing) | Fetches max resolution images from server. |  |
 | [Inbox lock](#inbox-lock) | Asks for your fingerprint, face or screen lock before the inbox is shown. |  |
 | [Limit feed to following profiles](#limit-feed-to-following-profiles) | Filters the home feed to display only content from profiles you follow. |  |

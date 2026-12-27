@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T21:30:00",
-  "description": "## 3.14.0 (2026-12-27)\n\n### New\n\n* **Instagram, Liquid glass navigation bar:** the navigation bar becomes a narrow floating glass bar that blurs and bends the feed behind it. Slide along it to switch tabs, with a magnifying lens under your finger. The bar shrinks when you scroll down.\n* **NewX (X), Liquid glass navigation bar:** turns on X's floating bar and gives it the same glass, with a clear lens and a stronger zoom while you slide.\n* **Haptics in both:** a short tick for each tab you slide across and a strong click when you choose one. Follows the touch vibration setting.\n\n### Good to know\n\n* The glass bars need Android 13 or newer.\n* For Instagram 458.0.0.58.163 and X 12.53.0-prod.01.\n* Both bars were tested in an emulator. An earlier build of the Instagram bar was also tested on an Android 13 phone.\n* Instagram keeps its normal bar if Reels is your home feed.\n* Based on Piko v3.13.0 by crimera. All of its patches are included.",
-  "download_url": "https://github.com/PJB1906/InstaX-liquid-glass/releases/download/v3.14.0/patches-3.14.0.mpp",
+  "created_at": "2026-12-28T01:30:00",
+  "description": "## 3.15.0 (2026-12-28)\n\n### New\n\n* **High refresh rate** for Instagram and NewX (X): asks Android to run the display at its highest refresh rate while the app is open, for example 120 Hz. Uses more battery. The limit in the display settings and the battery saver still apply.\n\n### Improved\n\n* **Lighter liquid glass:** the glass bars are drawn in two passes instead of about five, for smoother scrolling and sliding.\n\n### Fixed\n\n* **Instagram:** the glass could keep showing an old or stretched picture after scrolling to the end of a list.\n\n### Good to know\n\n* The glass bars need Android 13 or newer.\n* For Instagram 458.0.0.58.163 and X 12.53.0-prod.01.\n* On an Android 13 phone with a 120 Hz display, the typical frame time went from 28 to 8 ms in Instagram and from 16 to 10 ms in X. X can still miss some frames at 120 Hz.\n* Based on Piko v3.13.0 by crimera. All of its patches are included.",
+  "download_url": "https://github.com/PJB1906/InstaX-liquid-glass/releases/download/v3.15.0/patches-3.15.0.mpp",
   "signature_download_url": "",
-  "version": "3.14.0"
+  "version": "3.15.0"
 }

@@ -1,3 +1,24 @@
+## 3.15.0 (2026-12-28)
+
+### New
+
+* **High refresh rate** for Instagram and NewX (X): asks Android to run the display at its highest refresh rate while the app is open, for example 120 Hz. Uses more battery. The limit in the display settings and the battery saver still apply.
+
+### Improved
+
+* **Lighter liquid glass:** the glass bars are drawn in two passes instead of about five, for smoother scrolling and sliding.
+
+### Fixed
+
+* **Instagram:** the glass could keep showing an old or stretched picture after scrolling to the end of a list.
+
+### Good to know
+
+* The glass bars need Android 13 or newer.
+* For Instagram 458.0.0.58.163 and X 12.53.0-prod.01.
+* On an Android 13 phone with a 120 Hz display, the typical frame time went from 28 to 8 ms in Instagram and from 16 to 10 ms in X. X can still miss some frames at 120 Hz.
+* Based on Piko v3.13.0 by crimera. All of its patches are included.
+
 ## 3.14.0 (2026-12-27)
 
 ### New
