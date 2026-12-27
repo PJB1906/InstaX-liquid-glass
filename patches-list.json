@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "3.13.0",
+  "version": "3.14.0",
   "patches": [
     {
       "name": "Add ability to copy media link",
@@ -3105,6 +3105,35 @@
       "options": []
     },
     {
+      "name": "Liquid glass navigation bar",
+      "description": "Turns the navigation bar into a floating liquid glass bar. Slide along it to switch tabs, with a magnifying lens and haptics. Requires Android 13 or later.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FC483C",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "458.0.0.58.163",
+              "versionCodes": {
+                "ARM64_V8A": 386421780
+              },
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Log server response",
       "description": "Log json responses received from server",
       "default": true,
@@ -5119,6 +5148,33 @@
               "minSdk": 29,
               "description": null
             },
+            {
+              "version": "12.53.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 29,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "NewX: Liquid glass navigation bar",
+      "description": "Turns on NewX's floating navigation bar, made of liquid glass that bends the content behind it. Adds haptics and a stronger zoom while sliding along it. The glass requires Android 13 or later.",
+      "default": true,
+      "category": "NewX patches",
+      "compatiblePackages": [
+        {
+          "packageName": "com.twitter.android",
+          "name": "NewX",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#000000",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
             {
               "version": "12.53.0-prod.01",
               "versionCodes": null,

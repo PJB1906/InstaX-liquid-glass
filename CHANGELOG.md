@@ -1,3 +1,19 @@
+## 3.14.0 (2026-12-27)
+
+### New
+
+* **Instagram, Liquid glass navigation bar:** the navigation bar becomes a narrow floating glass bar that blurs and bends the feed behind it. Slide along it to switch tabs, with a magnifying lens under your finger. The bar shrinks when you scroll down.
+* **NewX (X), Liquid glass navigation bar:** turns on X's floating bar and gives it the same glass, with a clear lens and a stronger zoom while you slide.
+* **Haptics in both:** a short tick for each tab you slide across and a strong click when you choose one. Follows the touch vibration setting.
+
+### Good to know
+
+* The glass bars need Android 13 or newer.
+* For Instagram 458.0.0.58.163 and X 12.53.0-prod.01.
+* Both bars were tested in an emulator. An earlier build of the Instagram bar was also tested on an Android 13 phone.
+* Instagram keeps its normal bar if Reels is your home feed.
+* Based on Piko v3.13.0 by crimera. All of its patches are included.
+
 ## [3.13.0](https://github.com/crimera/piko/compare/v3.12.0...v3.13.0) (2026-12-24)
 
 ### 🐛 Bug Fixes

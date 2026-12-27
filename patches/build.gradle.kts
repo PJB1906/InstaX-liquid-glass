@@ -17,12 +17,12 @@ configurations.configureEach {
 
 patches {
     about {
-        name = "Piko"
-        description = "Morphe patches focused on Twitter, NewX and Instagram"
-        source = "git@github.com:crimera/piko.git"
-        author = "crimera"
-        contact = "na"
-        website = "https://github.com/crimera/piko"
+        name = "InstaX Liquid Glass"
+        description = "Unofficial fork of Piko: liquid glass navigation bars with haptics for Instagram and X, plus all Piko patches"
+        source = "https://github.com/PJB1906/InstaX-liquid-glass"
+        author = "PJB1906, based on Piko by crimera"
+        contact = "https://github.com/PJB1906/InstaX-liquid-glass/issues"
+        website = "https://github.com/PJB1906/InstaX-liquid-glass"
         license = "GNU General Public License v3.0"
     }
 }

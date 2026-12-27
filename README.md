@@ -1,3 +1,39 @@
+# InstaX Liquid Glass
+
+[![Release](https://img.shields.io/github/v/release/PJB1906/InstaX-liquid-glass?label=Release&color=blue)](https://github.com/PJB1906/InstaX-liquid-glass/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3.0-green.svg)](LICENSE)
+
+An unofficial fork of [Piko](https://github.com/crimera/piko) by [crimera](https://github.com/crimera). It keeps all Piko patches for Instagram, NewX (X) and Twitter and adds:
+
+* **Liquid glass navigation bar for Instagram:** a narrow floating bar of live glass that blurs and bends the feed behind it. Slide along it to switch tabs, with a magnifying lens under your finger.
+* **Liquid glass navigation bar for X:** turns on X's floating bar and gives it the same glass, with a clear lens and a stronger zoom while you slide.
+* **Haptics in both:** a short tick for each tab you slide across and a strong click when you choose one.
+
+The tab icons stay as the apps draw them.
+
+## Install
+
+1. In Morphe, add this repository as a source: `https://github.com/PJB1906/InstaX-liquid-glass`. You can also download the `.mpp` file from [Releases](https://github.com/PJB1906/InstaX-liquid-glass/releases) and add it by hand.
+2. Get the original APKM file of a version below yourself. This repository does not contain the apps.
+3. Patch it and install the result.
+
+| App | Version | Patch |
+|---|---|---|
+| Instagram | `458.0.0.58.163` | Liquid glass navigation bar |
+| X | `12.53.0-prod.01` | NewX: Liquid glass navigation bar |
+
+Both patches are on by default and need **Android 13 or newer**. Instagram keeps its normal bar if Reels is your home feed.
+
+This project is not affiliated with Instagram, X, Apple, the Morphe project or the author of Piko. Please report problems with the glass bars [here](https://github.com/PJB1906/InstaX-liquid-glass/issues), not to Piko.
+
+## Credits and license
+
+Piko and every patch except the two glass bars are the work of [crimera and the Piko contributors](https://github.com/crimera/piko/graphs/contributors). Licensed under the GNU General Public License v3.0 with Section 7 terms, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The rest of this page is the README of Piko.
+
+---
+
 <div align="center">
 
 <img src="https://socialify.git.ci/crimera/piko/image?forks=1&language=1&name=1&owner=1&pattern=Circuit%20Board&stargazers=1&theme=Auto" alt="piko" width="640" height="320" />
@@ -20,9 +56,9 @@ Starting with patches v3.0.0, Piko patches use [Morphe](https://morphe.software)
 
 ### Morphe Manager
 
-Tap the button to add Piko as a patch source in Morphe Manager:
+Tap the button to add this fork as a patch source in Morphe Manager:
 
-<a href="https://morphe.software/add-source?github=crimera/piko">
+<a href="https://morphe.software/add-source?github=PJB1906/InstaX-liquid-glass">
   <img src="docs/images/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
@@ -71,9 +107,9 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 ## ⚙️ Patch Details
 
 <!-- PATCHES_START -->
-> **[v3.13.0](https://github.com/crimera/piko/releases/tag/v3.13.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;206 patches total
+> **[v3.14.0](https://github.com/PJB1906/InstaX-liquid-glass/releases/tag/v3.14.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;208 patches total
 <details>
-<summary>📦 NewX&nbsp;&nbsp;•&nbsp;&nbsp;56 patches</summary>
+<summary>📦 NewX&nbsp;&nbsp;•&nbsp;&nbsp;57 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -120,6 +156,7 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 | [NewX: Hide timeline tabs bar](#newx-hide-timeline-tabs-bar) | Removes the For You and Following tabs bar from NewX home timelines, with an option to hide the add-tab (+) button. |  |
 | [NewX: Hide who to follow](#newx-hide-who-to-follow) | Hides recommended-user sections ("Who to follow") from NewX timelines and profile pages. |  |
 | [NewX: Inline download button](#newx-inline-download-button) | Adds a Download button below NewX posts and saves media to a folder you choose, with a customizable filename template. |  |
+| [NewX: Liquid glass navigation bar](#newx-liquid-glass-navigation-bar) | Turns on NewX's floating navigation bar, made of liquid glass that bends the content behind it. Adds haptics and a stronger zoom while sliding along it. The glass requires Android 13 or later. |  |
 | [NewX: Native text selection menu](#newx-native-text-selection-menu) | Restores Android's native floating text selection menu with Share and standard PROCESS_TEXT actions. |  |
 | [NewX: Open canonical URLs](#newx-open-canonical-urls) | Opens the expanded (canonical) URL directly when clicking links instead of the shortened t.co link. |  |
 | [NewX: Permanent share links](#newx-permanent-share-links) | Uses stable account and post IDs in shared links when enabled. |  |
@@ -143,7 +180,7 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 </details>
 
 <details>
-<summary>📦 Instagram&nbsp;&nbsp;•&nbsp;&nbsp;73 patches</summary>
+<summary>📦 Instagram&nbsp;&nbsp;•&nbsp;&nbsp;74 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -204,6 +241,7 @@ To patch with Twitter version 11.88 to 12.4, you must include patches from anoth
 | [Improve image viewing](#improve-image-viewing) | Fetches max resolution images from server. |  |
 | [Inbox lock](#inbox-lock) | Asks for your fingerprint, face or screen lock before the inbox is shown. |  |
 | [Limit feed to following profiles](#limit-feed-to-following-profiles) | Filters the home feed to display only content from profiles you follow. |  |
+| [Liquid glass navigation bar](#liquid-glass-navigation-bar) | Turns the navigation bar into a floating liquid glass bar. Slide along it to switch tabs, with a magnifying lens and haptics. Requires Android 13 or later. |  |
 | [Loop story](#loop-story) | Replay the current story when it ends |  |
 | [Make ephemeral media permanent](#make-ephemeral-media-permanent) | Changes unexpired view once, view twice media to permanent view. |  |
 | [Mark chat as read manually](#mark-chat-as-read-manually) | Adds option to mark a thread aka message as read manually |  |
