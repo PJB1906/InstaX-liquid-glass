@@ -13,28 +13,34 @@ import android.graphics.RectF;
 import android.graphics.RenderEffect;
 import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
-import android.graphics.Shader;
 import android.os.Build;
 
 import androidx.annotation.RequiresApi;
 
 /**
- * One capsule of liquid glass. The content behind it is recorded as drawing commands, blurred at a reduced
- * size, and bent at the rounded edge by a shader. The edge is made by refraction alone: there is no
- * outline and no highlight around the glass.
+ * One capsule of liquid glass. The content behind it is recorded as drawing commands. A single shader blurs
+ * it, bends it at the rounded edge and tints it. The edge is made by refraction alone: there is no outline
+ * and no highlight around the glass.
+ * <p>
+ * Every separate picture that has to be finished before the next one can start stalls the GPU of a phone, so
+ * there are only two: the content, drawn small into the corner of the layer of the glass, and the result.
  * <p>
  * All coordinates are those of the owner, for example the tab bar. Only the area around the glass is
  * rendered, which is what the cost on the GPU depends on.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 public final class GlassSheet {
-    /** The content is blurred anyway, so a third of the resolution is enough for a ninth of the work. */
-    private static final float SCALE = 1f / 3f;
-    private static final float BLUR_DP = 4f;
+    /** The content is blurred anyway, so a fifth of the resolution is enough. */
+    private static final float SCALE = 1f / 5f;
+    /** Distance between the samples of the blur. A step above the limit, in small pixels, shows a pattern. */
+    private static final float BLUR_DP = 3f;
+    private static final float BLUR_LIMIT = 1.6f;
 
     private static final String SHADER = """
             uniform shader backdrop;
             uniform float2 size;
+            uniform float scale;
+            uniform float blurStep;
             uniform float dp;
             uniform float4 glass;
             uniform float4 capsule;
@@ -55,6 +61,27 @@ public final class GlassSheet {
                 return float3(v / len, len - radius);
             }
 
+            // The blurred content at a place of the glass. The nine samples of the blur also make the fringe of
+            // colours: red leans to one side of the bend and blue to the other.
+            float4 content(float2 p, float2 fringe) {
+                float2 middle = p * scale;
+                float2 lo = float2(0.5);
+                float2 hi = max(floor(size * scale) - 0.5, lo);
+                float4 sum = float4(0.0);
+                for (int y = -1; y <= 1; y++) {
+                    for (int x = -1; x <= 1; x++) {
+                        float2 cell = float2(float(x), float(y));
+                        float weight = (2.0 - abs(cell.x)) * (2.0 - abs(cell.y)) * 0.0625;
+                        // Turned, because horizontal and vertical steps show on text.
+                        float2 o = float2(cell.x * 0.89 - cell.y * 0.45, cell.x * 0.45 + cell.y * 0.89);
+                        float lean = dot(o, fringe);
+                        float4 c = backdrop.eval(clamp(middle + o * blurStep, lo, hi));
+                        sum += weight * c * float4(1.0 + lean, 1.0, 1.0 - lean, 1.0);
+                    }
+                }
+                return sum;
+            }
+
             float luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
             half4 main(float2 p) {
@@ -73,13 +100,10 @@ public final class GlassSheet {
                 float2 middle = (glass.xy + glass.zw) * 0.5;
                 float2 at = middle + (p - middle) / (1.0 + 0.16 * clear);
                 float2 shift = -s.xy * bend * height * 0.40;
-                float2 hi = size - 1.0;
-                float4 behind = backdrop.eval(clamp(at + shift, float2(1.0), hi));
+                // Red is bent 4% less and blue 4% more.
+                float lean = min(0.08 * bend * height * 0.40 * scale / blurStep, 0.7);
+                float4 behind = content(at + shift, s.xy * lean);
                 float3 c = behind.rgb;
-                if (bend > 0.05) {
-                    c.r = backdrop.eval(clamp(at + shift * 0.96, float2(1.0), hi)).r;
-                    c.b = backdrop.eval(clamp(at + shift * 1.04, float2(1.0), hi)).b;
-                }
 
                 // Video in a SurfaceView lies below the window, the window only has a hole there.
                 float3 darkTint = float3(0.19, 0.19, 0.205);
@@ -133,15 +157,20 @@ public final class GlassSheet {
         public float touchGlow;
     }
 
-    private final RenderNode backdrop;
+    /** The content as commands only, without a layer of its own. */
+    private static final class Backdrop {
+        RenderNode shown = new RenderNode("piko-glass-backdrop");
+        RenderNode recorded = new RenderNode("piko-glass-backdrop");
+    }
+
+    private final Backdrop backdrop;
     private final RenderNode sheet = new RenderNode("piko-glass");
     private final RuntimeShader shader = new RuntimeShader(SHADER);
     private final Rect area = new Rect();
     private final Rect backdropArea;
-    private float blurDensity;
 
     public GlassSheet() {
-        backdrop = new RenderNode("piko-glass-backdrop");
+        backdrop = new Backdrop();
         backdropArea = area;
     }
 
@@ -161,35 +190,42 @@ public final class GlassSheet {
     }
 
     public boolean hasBackdrop() {
-        return backdrop.hasDisplayList();
+        return backdrop.shown.hasDisplayList();
     }
 
-    /** Starts to record the content. Draw it in the coordinates of the owner, then call endBackdrop. */
-    public RecordingCanvas beginBackdrop(float density) {
-        int width = Math.max(1, Math.round(area.width() * SCALE));
-        int height = Math.max(1, Math.round(area.height() * SCALE));
-        backdrop.setPosition(0, 0, width, height);
-        backdrop.setClipToBounds(true);
-        if (blurDensity != density) {
-            blurDensity = density;
-            float radius = BLUR_DP * density * SCALE;
-            backdrop.setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP));
-        }
-        RecordingCanvas canvas = backdrop.beginRecording(width, height);
+    /**
+     * Starts to record the content. Draw it in the coordinates of the owner, then call endBackdrop. The
+     * glass keeps showing the previous recording until showBackdrop is called.
+     */
+    public RecordingCanvas beginBackdrop() {
+        RenderNode node = backdrop.recorded;
+        node.setPosition(0, 0, area.width(), area.height());
+        node.setClipToBounds(true);
+        RecordingCanvas canvas = node.beginRecording(area.width(), area.height());
         canvas.save();
-        canvas.scale(SCALE, SCALE);
         canvas.translate(-area.left, -area.top);
         return canvas;
     }
 
     public void endBackdrop(Canvas canvas) {
         canvas.restore();
-        backdrop.endRecording();
+        backdrop.recorded.endRecording();
+    }
+
+    /** Must be followed by {@link #setLook} or {@link #refresh}. */
+    public void showBackdrop() {
+        RenderNode old = backdrop.shown;
+        backdrop.shown = backdrop.recorded;
+        backdrop.recorded = old;
+        // Do not keep the views of a closed page.
+        old.discardDisplayList();
     }
 
     public void setLook(Look look) {
         sheet.setPosition(area);
         shader.setFloatUniform("size", area.width(), area.height());
+        shader.setFloatUniform("scale", SCALE);
+        shader.setFloatUniform("blurStep", Math.min(BLUR_LIMIT, BLUR_DP * look.density * SCALE));
         shader.setFloatUniform("dp", look.density);
         setRect("glass", look.glass);
         setRect("capsule", look.capsule);
@@ -210,9 +246,10 @@ public final class GlassSheet {
             // Android replays these commands on the window while a SurfaceView is behind it. A change that
             // is not undone here would then apply to everything that follows.
             canvas.save();
+            canvas.scale(SCALE, SCALE);
+            canvas.clipRect(0, 0, area.width(), area.height());
             canvas.translate(backdropArea.left - area.left, backdropArea.top - area.top);
-            canvas.scale(1f / SCALE, 1f / SCALE);
-            canvas.drawRenderNode(backdrop);
+            canvas.drawRenderNode(backdrop.shown);
             canvas.restore();
         } finally {
             sheet.endRecording();
@@ -229,7 +266,8 @@ public final class GlassSheet {
 
     public void release() {
         sheet.discardDisplayList();
-        backdrop.discardDisplayList();
+        backdrop.shown.discardDisplayList();
+        backdrop.recorded.discardDisplayList();
     }
 
     private void setRect(String name, RectF r) {

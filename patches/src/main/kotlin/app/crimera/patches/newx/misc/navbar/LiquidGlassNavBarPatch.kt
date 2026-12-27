@@ -6,8 +6,12 @@
 
 package app.crimera.patches.newx.misc.navbar
 
+import app.crimera.bytecode.insertHook
+import app.crimera.bytecode.methodReference
 import app.crimera.patches.common.requireExactlyOne
 import app.crimera.patches.common.scopedMatchAll
+import app.crimera.patches.newx.misc.extension.newXExtensionPatch
+import app.crimera.patches.newx.misc.extension.newXInitHook
 import app.crimera.patches.newx.misc.featureflags.featureFlagPatch
 import app.crimera.patches.newx.utils.Constants.COMPATIBILITY_NEW_X
 import app.crimera.patches.newx.utils.Constants.EXTENSION_PACKAGE
@@ -190,12 +194,22 @@ val liquidGlassNavBarPatch =
             ),
         )
         category("NewX patches")
-        dependsOn(featureFlagPatch)
+        dependsOn(newXExtensionPatch, featureFlagPatch)
 
         execute {
             setNewXFeatureFlag("android_x_lite_glass_bottom_nav_enabled", enabled = true)
             // Without the recorded content there is nothing the glass could show.
             setNewXFeatureFlag("x_android_performance_skip_haze_source_when_blur_off_enabled", enabled = false)
+
+            // The glass has to find the window of the bar.
+            newXInitHook.fingerprint.method.apply {
+                insertHook(0, relocateBranchTargets = false) {
+                    invokeStatic(
+                        methodReference("$EXTENSION_PACKAGE/utils/NewXUtils;->initialize(Landroid/content/Context;)V"),
+                        p0Register,
+                    )
+                }
+            }
 
             installSlideHaptics()
             installIconZoom()

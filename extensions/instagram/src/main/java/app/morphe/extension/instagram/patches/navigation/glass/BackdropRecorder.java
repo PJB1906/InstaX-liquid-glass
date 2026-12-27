@@ -8,11 +8,16 @@ package app.morphe.extension.instagram.patches.navigation.glass;
 
 import android.graphics.Canvas;
 import android.graphics.Matrix;
+import android.graphics.RecordingCanvas;
 import android.graphics.Rect;
+import android.graphics.RenderNode;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+
+import androidx.annotation.RequiresApi;
 
 /**
  * Watches and records what lies behind the bar: live drawing commands, not a bitmap. Scrolling photos,
@@ -20,6 +25,7 @@ import android.view.ViewParent;
  * <p>
  * Only views that are painted before the bar are visited, so the bar can never appear in its own glass.
  */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 final class BackdropRecorder {
     static final int UNCHANGED = 0;
     static final int RECORDED = 1;
@@ -49,6 +55,8 @@ final class BackdropRecorder {
     private long recordedAt;
     private long state;
     private boolean dirty;
+    /** A change that is not in the recording yet. Android forgets that a view was redrawn after one frame. */
+    private boolean pending;
     private boolean hasRecording;
 
     /** Views behind the bar and their height on screen, now and in the previous frame. */
@@ -78,10 +86,12 @@ final class BackdropRecorder {
         visitBehind(null, bar);
         scrollDelta = measureScroll();
         state = 31 * (31 * state + barPosition[0]) + barPosition[1];
-        if (!dirty && state == recordedState && hasRecording) return UNCHANGED;
+        pending |= dirty || state != recordedState || !hasRecording;
+        if (!pending) return UNCHANGED;
 
         long time = System.nanoTime();
         if (hasRecording && time - recordedAt < MIN_INTERVAL_NANOS) return POSTPONED;
+        pending = false;
         recordedAt = time;
         recordedState = state;
         hasRecording = true;
@@ -261,16 +271,31 @@ final class BackdropRecorder {
         if (view.getAlpha() < 1f) {
             canvas.saveLayerAlpha(0, 0, w, h, Math.round(view.getAlpha() * 255f));
         }
+        if (canvas instanceof RecordingCanvas && (view.canScrollVertically(1) || view.canScrollVertically(-1))) {
+            // At the end of a list Android stretches the render node that is being recorded, and never
+            // relaxes it again if that is not the list's own. So such a view gets one for this recording.
+            RenderNode node = new RenderNode("piko-glass-list");
+            node.setPosition(0, 0, w, h);
+            drawContent(node.beginRecording(w, h), view);
+            node.endRecording();
+            ((RecordingCanvas) canvas).drawRenderNode(node);
+        } else {
+            drawContent(canvas, view);
+        }
+        canvas.restoreToCount(save);
+    }
+
+    private static void drawContent(Canvas canvas, View view) {
         // Normally the parent applies the scroll offset of a view before it calls draw().
         canvas.translate(-view.getScrollX(), -view.getScrollY());
         // draw() replays the children through their own render nodes, which the window shares.
         view.draw(canvas);
-        canvas.restoreToCount(save);
     }
 
     void release() {
         for (int i = 0; i < MAX_TRACKED; i++) tracked[i] = previous[i] = null;
         trackedCount = previousCount = 0;
         hasRecording = false;
+        pending = false;
     }
 }

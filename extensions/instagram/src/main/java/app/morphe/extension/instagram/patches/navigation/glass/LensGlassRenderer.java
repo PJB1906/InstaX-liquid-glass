@@ -116,12 +116,13 @@ final class LensGlassRenderer implements GlassRenderer {
         int result = recorder.update(bar, g, area, new BackdropRecorder.Target() {
             @Override
             public Canvas begin() {
-                return sheet.beginBackdrop(g.density);
+                return sheet.beginBackdrop();
             }
 
             @Override
             public void end(Canvas canvas) {
                 sheet.endBackdrop(canvas);
+                sheet.showBackdrop();
             }
         });
         contentChanged = result != BackdropRecorder.UNCHANGED;

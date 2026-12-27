@@ -6,12 +6,15 @@
 
 package app.morphe.extension.newx.misc;
 
+import android.app.Activity;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RecordingCanvas;
 import android.graphics.RectF;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.RequiresApi;
 
@@ -19,6 +22,7 @@ import java.lang.ref.WeakReference;
 
 import app.morphe.extension.crimera.TabHaptics;
 import app.morphe.extension.crimera.glass.GlassSheet;
+import app.morphe.extension.newx.utils.NewXUtils;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 
@@ -215,6 +219,11 @@ public final class GlassNavBar {
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private static final class Glass {
+        /** Blurred content does not need more than 60 pictures per second, even on a display with 120. */
+        private static final long MIN_INTERVAL_NANOS = 11_000_000L;
+        /** Longer than two frames at 60 Hz, so it only happens after the last change. */
+        private static final long LATE_MS = 40;
+
         private final GlassSheet bar = new GlassSheet();
         private final GlassSheet lens = new GlassSheet(bar);
         private final GlassSheet.Look barLook = new GlassSheet.Look();
@@ -224,6 +233,9 @@ public final class GlassNavBar {
         private float density = 1f;
         private float barHeight;
         private boolean lensReady;
+        private final Handler handler = new Handler(Looper.getMainLooper());
+        private final Runnable showLate = this::showLate;
+        private long shownAt;
 
         void drawBar(RecordingCanvas canvas, Object holder, Object scope) {
             long size = sizeOf(scope);
@@ -235,7 +247,7 @@ public final class GlassNavBar {
 
             Canvas original = getCanvas(holder);
             long offset = offsetOf(scope);
-            RecordingCanvas target = bar.beginBackdrop(density);
+            RecordingCanvas target = bar.beginBackdrop();
             try {
                 target.translate(-widthOf(offset), -heightOf(offset));
                 setCanvas(holder, target);
@@ -246,13 +258,39 @@ public final class GlassNavBar {
                 bar.endBackdrop(target);
             }
 
+            boolean sameLook = barLook.density == density && barLook.darkness == darkness
+                    && barLook.glass.width() == width && barLook.glass.height() == barHeight;
             barLook.density = density;
             barLook.darkness = darkness;
             barLook.glass.set(0f, 0f, width, barHeight);
+            handler.removeCallbacks(showLate);
+            if (sameLook && bar.hasBackdrop() && System.nanoTime() - shownAt < MIN_INTERVAL_NANOS) {
+                // The next frame replaces this one. If there is none, it is shown a little later.
+                handler.postDelayed(showLate, LATE_MS);
+            } else {
+                show();
+            }
+            bar.draw(canvas);
+        }
+
+        private void show() {
+            shownAt = System.nanoTime();
+            bar.showBackdrop();
             bar.setLook(barLook);
             // The lens shows the same content but is drawn by another part of the bar.
             if (lensReady) lens.refresh();
-            bar.draw(canvas);
+        }
+
+        private void showLate() {
+            try {
+                Activity activity = NewXUtils.findUsableActivity(null);
+                if (activity == null) return;
+                show();
+                // The window already contains the glass. It only has to be asked for another frame.
+                activity.getWindow().getDecorView().invalidate();
+            } catch (Throwable t) {
+                fail(t);
+            }
         }
 
         void drawSelection(RecordingCanvas canvas, float boxHeight, float left, float top,
