@@ -26,7 +26,8 @@ public final class AppearanceScreen {
     private AppearanceScreen() {}
 
     public static boolean isAvailable(Context context) {
-        return SettingsStatus.changeLikeAnimation || SettingsStatus.removeEmptyBottomSpace || hasFontOptions()
+        return SettingsStatus.changeLikeAnimation || SettingsStatus.removeEmptyBottomSpace
+                || SettingsStatus.liquidGlassNavigationBar || hasFontOptions()
                 || MaterialYouTheme.isAmoledAvailable() || MaterialYouTheme.isMaterialYouAvailable()
                 || canChangeAppIcon(context);
     }
@@ -71,6 +72,12 @@ public final class AppearanceScreen {
         if (SettingsStatus.removeEmptyBottomSpace) {
             screen.addPreference(helper.switchPreference(
                     str("piko_remove_empty_bottom_space"), "", Settings.REMOVE_EMPTY_BOTTOM_SPACE));
+        }
+        if (SettingsStatus.liquidGlassNavigationBar) {
+            screen.addPreference(helper.switchPreference(
+                    str("piko_liquid_glass_navigation_bar"),
+                    str("piko_liquid_glass_navigation_bar_desc"),
+                    Settings.LIQUID_GLASS_NAVIGATION_BAR));
         }
     }
 

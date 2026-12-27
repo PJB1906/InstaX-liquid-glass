@@ -159,6 +159,11 @@ public class HookFlags {
             overrides.put("100761::11", true); // enable_reels_sticky_following_subtab_inline_switch
         }
 
+        if (Pref.liquidGlassNavigationBar()) {
+            overrides.put("126024::12", true); // ig_android_modern_ui_edge_to_edge::is_floating_tab_bar_enabled
+            overrides.put("126411::0", false); // ig_android_modernization::enable_active_pills_on_tab_bar
+        }
+
         previous.keySet().removeAll(SUGGESTED_ACCOUNT_KEYS);
         if (hideSuggestedAccounts) {
             overrides.put(PROFILE_SUGGESTIONS, false);

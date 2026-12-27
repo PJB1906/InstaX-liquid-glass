@@ -318,6 +318,10 @@ public class SettingsStatus {
         if (!customizeNavigationBar) NavigationBarPatch.registerStartupFeed();
         customizeNavigationBar = true;
     }
+    public static boolean liquidGlassNavigationBar = false;
+    public static void liquidGlassNavigationBar() {
+        liquidGlassNavigationBar = true;
+    }
 
     // Developer section.
     public static boolean enableDeveloperOptions = false;
@@ -343,6 +347,7 @@ public class SettingsStatus {
         PATCH_STATUS_BY_TITLE.put(str("piko_enable_more_options_on_post"), SettingsStatus.moreOptionsOnPost);
         PATCH_STATUS_BY_TITLE.put(str("piko_disable_video_autoplay"), SettingsStatus.disableVideoAutoplay);
         PATCH_STATUS_BY_TITLE.put(str("piko_remove_empty_bottom_space"), SettingsStatus.removeEmptyBottomSpace);
+        PATCH_STATUS_BY_TITLE.put(str("piko_liquid_glass_navigation_bar"), SettingsStatus.liquidGlassNavigationBar);
         PATCH_STATUS_BY_TITLE.put(str("piko_save_media_comment"), SettingsStatus.saveMediaCommentButton);
         PATCH_STATUS_BY_TITLE.put(str("piko_copy_media_comment"), SettingsStatus.copyMediaCommentButton);
         PATCH_STATUS_BY_TITLE.put(str("piko_copy_comment"), SettingsStatus.copyCommentButton);
